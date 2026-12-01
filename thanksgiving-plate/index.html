@@ -39,10 +39,10 @@ footer{text-align:center;padding:1.5rem;color:#c6d1f3}.small{font-size:.86rem;co
 <span class="tag">STEP 2 • REFLECT BEFORE THE REVEAL</span><h2>Think about your Thanksgiving meal.</h2>
 <p class="sub">Answer these questions based on what you remember. Once you finish, you can reveal the estimated nutrition information.</p>
 <div class="reflect">
-<div class="q"><label for="q1">1. Were you surprised by your estimated calorie total? Why or why not?</label><textarea id="q1" placeholder="Type your response..."></textarea></div>
-<div class="q"><label for="q2">2. Which food contributed the most calories to your plate?</label><textarea id="q2" placeholder="Type your response..."></textarea></div>
-<div class="q"><label for="q3">3. Why does your body need energy (calories), even when you are not exercising?</label><textarea id="q3" placeholder="Type your response..."></textarea></div>
-<div class="q"><label for="q4">4. How can nutrition help your body during physical activity and recovery?</label><textarea id="q4" placeholder="Type your response..."></textarea></div>
+<div class="q"><label for="q1">1. Which foods did you choose, and why did you include them?</label><textarea id="q1" placeholder="Type your response..."></textarea></div>
+<div class="q"><label for="q2">2. Which food was your favorite part of the meal?</label><textarea id="q2" placeholder="Type your response..."></textarea></div>
+<div class="q"><label for="q3">3. What are some reasons your body needs energy throughout the day?</label><textarea id="q3" placeholder="Type your response..."></textarea></div>
+<div class="q"><label for="q4">4. What do you think makes a meal helpful for an active body?</label><textarea id="q4" placeholder="Type your response..."></textarea></div>
 </div>
 <div class="actions"><button class="secondary" id="reveal">I finished! Reveal the nutrition breakdown</button></div>
 <p id="revealMessage" class="small" aria-live="polite"></p>
@@ -94,7 +94,7 @@ function render(){
 
 }
 $("clear").addEventListener("click",()=>{Object.keys(selected).forEach(k=>delete selected[k]);render()});
-$("reveal").addEventListener("click",()=>{$("revealMessage").textContent="Your estimated plate total is "+$("total").textContent+". Remember, calories are only one part of the nutrition story!"});
+$("reveal").addEventListener("click",()=>{const required=["q1","q2","q3","q4"];const unanswered=required.filter(id=>!$(id).value.trim());if(!Object.keys(selected).length){$("revealMessage").textContent="Choose at least one food first.";return;}if(unanswered.length){$("revealMessage").textContent="Please answer all four reflection questions before revealing the breakdown.";$(unanswered[0]).focus();return;}const active=foods.filter(f=>selected[f.id]);const total=active.reduce((s,f)=>s+f.cal*selected[f.id],0);$("calorieBreakdown").innerHTML=active.map(f=>'<div class="summary-row"><span>'+f.emoji+" "+f.name+" — "+f.portion+" × "+selected[f.id]+'</span><strong class="cal">'+(f.cal*selected[f.id]).toLocaleString()+" cal</strong></div>").join("");$("revealedTotal").textContent=total.toLocaleString()+" cal";$("breakdown").classList.remove("hide");$("revealMessage").textContent="Your nutrition breakdown is ready! Scroll down to explore it.";$("breakdown").scrollIntoView({behavior:"smooth"});});
 function responseText(){const total=foods.reduce((s,f)=>s+f.cal*(selected[f.id]||0),0);const items=foods.filter(f=>selected[f.id]).map(f=>f.name+" ("+f.portion+") × "+selected[f.id]+" = "+f.cal*selected[f.id]+" cal");return "THANKSGIVING PLATE CHALLENGE\nEstimated total: "+total+" calories\n\nMY PLATE\n"+(items.length?items.join("\n"):"No foods selected")+
 "\n\nREFLECTIONS\n1. "+$("q1").value+"\n2. "+$("q2").value+"\n3. "+$("q3").value+"\n4. "+$("q4").value+"\n\nCalorie values are estimates and vary by recipe and serving size."}
 $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(responseText());$("status").textContent="Your plate and reflections have been copied."}catch(e){$("status").textContent="Copy is unavailable in this browser. Use Download my responses instead."}});
