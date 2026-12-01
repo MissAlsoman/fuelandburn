@@ -18,5 +18,11 @@
 <section class="task"><span class="tag">CHALLENGE 4 · MAKE THE CONNECTION</span><h2>Fuel + Move + Recover</h2><p>Explain why nutrition, physical activity, and recovery work together to support a healthy and active lifestyle.</p><textarea id="reflection" placeholder="Nutrition helps by... Physical activity helps by... Recovery is important because..."></textarea><div class="callout"><strong>Final reminder:</strong> Fuel your body, move your body, and give your body time to recover.</div></section>
 <div class="actions"><button onclick="downloadAnswers()">Download written answers</button><button class="secondary" onclick="window.print()">Print / Save as PDF</button></div><footer>Week 15 · Fuel Your Fitness Challenge</footer></main>
 <script>
-
+const plateFoods=[];
+function addFood(name,emoji){plateFoods.push({name,emoji});renderPlate()}
+function undoFood(){plateFoods.pop();renderPlate()}
+function clearPlate(){plateFoods.length=0;renderPlate()}
+function renderPlate(){const plate=document.getElementById('plate'),list=document.getElementById('selectedFoods');plate.innerHTML='';if(!plateFoods.length){plate.innerHTML='<span class="plate-empty">Choose foods to add them here!</span>';list.textContent='Your selected foods will appear here.';return}plateFoods.forEach(f=>{const s=document.createElement('span');s.className='plate-item';s.textContent=f.emoji;s.title=f.name;plate.appendChild(s)});list.textContent=plateFoods.map(f=>f.emoji+' '+f.name).join(' · ')}
+function val(id){return document.getElementById(id).value.trim()||'(No response entered)'}
+function downloadAnswers(){const selected=[...document.querySelectorAll('input[name="casey"]:checked')].map(e=>'• '+e.value);const lines=['WEEK 15: FUEL YOUR FITNESS CHALLENGE','','CHALLENGE 1 — BUILD A BALANCED MEAL','Foods added to plate: '+(plateFoods.length?plateFoods.map(f=>f.name).join(', '):'(No foods selected)'),val('mealExplain'),'','CHALLENGE 2 — FUEL OR EMPTY CALORIES?','Empty-calorie example: '+val('emptyFood'),'Nutrient-dense example: '+val('denseFood'),val('compare'),'','CHALLENGE 3 — FIX CASEY’S ROUTINE','Selected changes:',selected.length?selected.join('\n'):'(No changes selected)','','Why would one change help Casey?',val('caseyWhy'),'','CHALLENGE 4 — MAKE THE CONNECTION',val('reflection')];const blob=new Blob([lines.join('\n')],{type:'text/plain'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='week-15-fuel-your-fitness-answers.txt';a.click();URL.revokeObjectURL(url)}
 </script></body></html>
