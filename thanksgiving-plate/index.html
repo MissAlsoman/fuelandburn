@@ -19,31 +19,43 @@ footer{text-align:center;padding:1.5rem;color:#c6d1f3}.small{font-size:.86rem;co
 </style>
 </head>
 <body>
-<header><div class="kicker">Fuel & Burn • Week 15 PE</div><h1 class="hero">Thanksgiving <span>Plate Challenge</span></h1><p>Build a plate with foods you enjoy, explore estimated calories, and think about how nutrition fuels your body for everyday life and physical activity.</p></header>
+<header><div class="kicker">Fuel & Burn • Week 15 PE</div><h1 class="hero">Thanksgiving <span>Plate Challenge</span></h1><p>Think back to your Thanksgiving meal. Select the foods you actually ate, reflect on your choices, and then unlock an estimated nutrition breakdown.</p></header>
 <main>
 <section>
-<span class="tag">STEP 1 • BUILD YOUR PLATE</span><h2>What would you put on your Thanksgiving plate?</h2>
-<p class="sub">Choose the foods you would actually eat. Tap a food to add it to your plate. Tap it again or use the + / − controls to change the amount.</p>
+<span class="tag">STEP 1 • WHAT DID YOU EAT?</span><h2>Choose the foods you actually ate for Thanksgiving.</h2>
+<p class="sub">Tap each food you had. Add more than one serving with the + control. If you did not celebrate Thanksgiving, choose foods you might typically have at a holiday meal. Your choices will be saved while you complete the questions.</p>
 <div class="food-grid" id="foodGrid" aria-label="Thanksgiving food choices"></div>
 <div class="note"><strong>Remember:</strong> There are no “good” or “bad” plates here. This is an activity about learning what nutrition information can tell us—not judging anyone’s food choices.</div>
 </section>
 <section>
-<span class="tag">STEP 2 • EXPLORE YOUR PLATE</span><h2>Your Thanksgiving Plate</h2>
-<p class="sub">Your plate updates as you make choices. Serving sizes are estimates for this activity.</p>
+<span class="tag">YOUR FOOD SELECTIONS</span><h2>Your Thanksgiving Meal</h2>
+<p class="sub">Here is what you selected. You will see the estimated calorie information after you answer the reflection questions.</p>
 <div class="plate-wrap">
 <div class="plate" id="plate" aria-live="polite"><div class="empty">Your plate is waiting!<br>Choose foods above.</div></div>
-<div class="plate-summary"><h3 style="margin-top:0">Your selections</h3><div id="selectionList"><p class="small">No foods selected yet.</p></div><div class="summary-row"><strong>Estimated total</strong><span class="total" id="total">0 cal</span></div><p class="small">Calories are one piece of nutrition information. They do not tell the whole story about a food.</p><div class="actions"><button class="secondary" id="reveal">Reveal my total</button><button class="outline" id="clear">Clear plate</button></div><p id="revealMessage" class="small" aria-live="polite"></p></div>
+<div class="plate-summary"><h3 style="margin-top:0">Your selections</h3><div id="selectionList"><p class="small">No foods selected yet.</p></div><div class="summary-row"><strong>Estimated total</strong><span class="total" id="total">Complete the questions first</span></div><p class="small">The calorie breakdown is hidden until you finish the reflection below.</p><div class="actions"><button class="outline" id="clear">Clear selections</button></div></div>
 </div>
 </section>
 <section>
-<span class="tag">STEP 3 • THINK LIKE A NUTRITION DETECTIVE</span><h2>What does your plate tell you?</h2>
-<p class="sub">Use your choices and what you have learned about nutrition to answer the questions.</p>
+<span class="tag">STEP 2 • REFLECT BEFORE THE REVEAL</span><h2>Think about your Thanksgiving meal.</h2>
+<p class="sub">Answer these questions based on what you remember. Once you finish, you can reveal the estimated nutrition information.</p>
 <div class="reflect">
 <div class="q"><label for="q1">1. Were you surprised by your estimated calorie total? Why or why not?</label><textarea id="q1" placeholder="Type your response..."></textarea></div>
 <div class="q"><label for="q2">2. Which food contributed the most calories to your plate?</label><textarea id="q2" placeholder="Type your response..."></textarea></div>
 <div class="q"><label for="q3">3. Why does your body need energy (calories), even when you are not exercising?</label><textarea id="q3" placeholder="Type your response..."></textarea></div>
 <div class="q"><label for="q4">4. How can nutrition help your body during physical activity and recovery?</label><textarea id="q4" placeholder="Type your response..."></textarea></div>
 </div>
+<div class="actions"><button class="secondary" id="reveal">I finished! Reveal the nutrition breakdown</button></div>
+<p id="revealMessage" class="small" aria-live="polite"></p>
+</section>
+<section id="breakdown" class="hide">
+<span class="tag">STEP 3 • THE NUTRITION BREAKDOWN</span><h2>Now, explore the estimates!</h2>
+<p class="sub">These are approximate calories for the serving sizes shown. Your actual meal may be different depending on portions, recipes, and ingredients.</p>
+<div id="calorieBreakdown"></div>
+<div class="summary-row"><strong>Estimated total for your selections</strong><span class="total" id="revealedTotal">0 cal</span></div>
+<p class="note">Calories are one part of nutrition—not a score and not a judgment about your meal. Foods provide different nutrients, and calorie estimates do not tell the whole story.</p>
+<h3>Connect nutrition to physical activity</h3>
+<p class="sub">Your body uses energy for everyday functions, movement, learning, and recovery. Food is fuel—not something you need to earn or work off.</p>
+<div class="reflect"><div class="q"><label for="q5">5. How does the food you eat help your body during physical activity?</label><textarea id="q5" placeholder="Type your response..."></textarea></div><div class="q"><label for="q6">6. Why is it important to think about nutrients, hydration, and energy—not just calories?</label><textarea id="q6" placeholder="Type your response..."></textarea></div></div>
 <div class="actions"><button id="download">Download my responses</button><button class="secondary" id="copy">Copy responses</button></div>
 <p id="status" class="small" aria-live="polite"></p>
 </section>
@@ -72,14 +84,14 @@ const selected={};
 const $=id=>document.getElementById(id);
 function render(){
  const grid=$("foodGrid");grid.innerHTML="";
- foods.forEach(f=>{const qty=selected[f.id]||0;const b=document.createElement("button");b.className="food"+(qty?" selected":"");b.setAttribute("aria-pressed",String(!!qty));b.innerHTML='<span class="emoji">'+f.emoji+'</span><span><strong>'+f.name+'</strong><small>'+f.portion+' • '+f.cal+' cal</small></span><span class="add">'+(qty?"✓":"+")+'</span>';b.addEventListener("click",()=>{selected[f.id]=qty?qty+1:1;render()});grid.appendChild(b)});
+ foods.forEach(f=>{const qty=selected[f.id]||0;const b=document.createElement("button");b.className="food"+(qty?" selected":"");b.setAttribute("aria-pressed",String(!!qty));b.innerHTML='<span class="emoji">'+f.emoji+'</span><span><strong>'+f.name+'</strong><small>Had: '+f.portion+'</small></span><span class="add">'+(qty?"✓":"+")+'</span>';b.addEventListener("click",()=>{selected[f.id]=qty?qty+1:1;render()});grid.appendChild(b)});
  const active=foods.filter(f=>selected[f.id]);const plate=$("plate");
  plate.innerHTML=active.length?active.map(f=>'<span class="plate-item" title="'+f.name+'">'+f.emoji+'</span>').join(""):'<div class="empty">Your plate is waiting!<br>Choose foods above.</div>';
- $("selectionList").innerHTML=active.length?active.map(f=>'<div class="summary-row"><span>'+f.emoji+' '+f.name+'<br><small>'+f.portion+' • '+f.cal+' cal each</small></span><span class="controls"><button class="outline" data-minus="'+f.id+'" aria-label="Remove one '+f.name+'">−</button><strong>'+selected[f.id]+'</strong><button class="outline" data-plus="'+f.id+'" aria-label="Add one '+f.name+'">+</button></span></div>').join(""):'<p class="small">No foods selected yet.</p>';
- const total=active.reduce((sum,f)=>sum+f.cal*selected[f.id],0);$("total").textContent=total.toLocaleString()+" cal";
+ $("selectionList").innerHTML=active.length?active.map(f=>'<div class="summary-row"><span>'+f.emoji+' '+f.name+'<br><small>Serving estimate: '+f.portion+'</small></span><span class="controls"><button class="outline" data-minus="'+f.id+'" aria-label="Remove one '+f.name+'">−</button><strong>'+selected[f.id]+'</strong><button class="outline" data-plus="'+f.id+'" aria-label="Add one '+f.name+'">+</button></span></div>').join(""):'<p class="small">No foods selected yet.</p>';
+ const total=active.reduce((sum,f)=>sum+f.cal*selected[f.id],0);$("total").textContent="Hidden until reveal";
  document.querySelectorAll("[data-minus]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.minus;selected[id]--;if(selected[id]<=0)delete selected[id];render()}));
  document.querySelectorAll("[data-plus]").forEach(b=>b.addEventListener("click",()=>{selected[b.dataset.plus]++;render()}));
- $("revealMessage").textContent="";
+
 }
 $("clear").addEventListener("click",()=>{Object.keys(selected).forEach(k=>delete selected[k]);render()});
 $("reveal").addEventListener("click",()=>{$("revealMessage").textContent="Your estimated plate total is "+$("total").textContent+". Remember, calories are only one part of the nutrition story!"});
