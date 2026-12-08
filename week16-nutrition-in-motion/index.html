@@ -27,11 +27,11 @@ main{max-width:1050px;margin:auto;padding:1rem}section{margin:1.2rem 0;padding:c
 
 <section id="recovery" class="locked"><div class="section-kicker">Challenge 5</div><h2 class="heading">💪 Recovery: What Does Your Body Need?</h2><p class="muted">After a challenging workout, which set of habits best supports recovery?</p><div class="question" data-task="recovery"><p>Choose the best answer.</p><div class="choices"><button class="choice" data-correct="false">Skip sleep and repeat the same intense workout immediately.</button><button class="choice" data-correct="true">Eat a variety of foods, drink fluids, get enough sleep, and allow time to rest.</button><button class="choice" data-correct="false">Focus only on protein and ignore everything else.</button></div><p class="feedback" aria-live="polite"></p></div><div class="question" data-task="recovery" data-question="2"><p>Which combination best supports recovery after exercise?</p><div class="choices"><button class="choice" data-correct="true">A. Sleep, fluids, and a variety of foods</button><button class="choice" data-correct="false">B. Only intense exercise</button><button class="choice" data-correct="false">C. Skipping meals and rest</button></div><p class="feedback" aria-live="polite"></p></div><div class="small" data-explanation="recovery-2" hidden>Recovery includes rest and sleep, hydration, and nutrients from a variety of foods.</div><div class="question" data-task="recovery" data-question="3"><p>Why are carbohydrates useful after a workout?</p><div class="choices"><button class="choice" data-correct="true">A. They help replenish energy stores.</button><button class="choice" data-correct="false">B. They replace the need for protein in every situation.</button><button class="choice" data-correct="false">C. They stop muscles from needing rest.</button></div><p class="feedback" aria-live="polite"></p></div><div class="small" data-explanation="recovery-3" hidden>Carbohydrates help replenish the energy your body used during activity.</div></section>
 
-<section id="reflect" class="locked"><div class="section-kicker">Your take-away</div><h2 class="heading">🌟 Make the Connection</h2><p class="muted">Think about what you learned. These questions are for your own reflection—nothing is submitted or graded.</p><label for="reflection1">1. What is one thing you learned about how nutrition supports physical activity?</label><textarea id="reflection1" placeholder="Type a thought..."></textarea><label for="reflection2">2. Why does your body need both energy and recovery?</label><textarea id="reflection2" placeholder="Type a thought..."></textarea><label for="reflection3">3. What is one nutrition or hydration habit you want to remember?</label><textarea id="reflection3" placeholder="Type a thought..."></textarea><div class="actions"><button class="action" id="finishBtn">Finish My Challenge</button><button class="action secondary" id="copyBtn">Copy My Reflections</button></div><p id="copyStatus" class="small" aria-live="polite"></p></section>
+<section id="reflect" class="locked"><div class="section-kicker">Your take-away</div><h2 class="heading">🌟 Make the Connection</h2><p class="muted">Answer the three connection questions below. When you finish, take a screenshot of your responses or save them as a text file. Upload your connection responses to the Week 16 Canvas assignment link.</p><label for="reflection1">1. What is one thing you learned about how nutrition supports physical activity?</label><textarea id="reflection1" placeholder="Type a thought..."></textarea><label for="reflection2">2. Why does your body need both energy and recovery?</label><textarea id="reflection2" placeholder="Type a thought..."></textarea><label for="reflection3">3. What is one nutrition or hydration habit you want to remember?</label><textarea id="reflection3" placeholder="Type a thought..."></textarea><div class="callout"><b>What to submit:</b> Submit ONLY your three connection responses. You can take a screenshot showing your answers or click “Save My Responses” to download a text file. Then upload the screenshot or saved file to the <b>Week 16 Canvas assignment link</b>.</div><div class="actions"><button class="action" id="saveBtn">Save My Responses</button><button class="action secondary" id="copyBtn">Copy My Responses</button></div><p id="copyStatus" class="small" aria-live="polite"></p></section>
 
 <section id="finish"><div class="section-kicker">Mission complete</div><h2 class="heading">❄ You Powered Through It! ❄</h2><p>You explored how nutrition, hydration, and recovery work together to support an active body.</p><p><b>Keep this in mind:</b> There is no perfect meal or one-size-fits-all plan. Your body needs a variety of nutrients, enough fluids, movement, and rest.</p><p>Great work, Nutrition in Motion explorer!</p><button class="action" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to the Top</button></section>
 </main>
-<footer>Week 16: Nutrition in Motion · Fuel Your Body. Power Your Movement.<br><span class="small">Practice, explore, and learn at your own pace. No grade. No submission required.</span></footer>
+<footer>Week 16: Nutrition in Motion · Fuel Your Body. Power Your Movement.<br><span class="small">Week 16 practice challenge · Complete the connection questions and submit your responses in Canvas.</span></footer>
 <script>
 const taskOrder=["fuel","labels","workout","hydration","recovery"];
 const completed=new Set();
@@ -100,13 +100,22 @@ document.querySelectorAll(".question").forEach(q=>{
     }
   }));
 });
-document.getElementById("finishBtn").addEventListener("click",()=>{
-  document.getElementById("finish").classList.add("show");
-  document.getElementById("finish").scrollIntoView({behavior:"smooth",block:"center"});
+function getResponses(){
+  return ["Week 16: Nutrition in Motion","1. What is one thing you learned about how nutrition supports physical activity?",""+document.getElementById("reflection1").value,"","2. Why does your body need both energy and recovery?",""+document.getElementById("reflection2").value,"","3. What is one nutrition or hydration habit you want to remember?",""+document.getElementById("reflection3").value].join("\n");
+}
+document.getElementById("saveBtn").addEventListener("click",()=>{
+  const answers=["reflection1","reflection2","reflection3"].map(id=>document.getElementById(id).value.trim());
+  if(answers.some(a=>!a)){document.getElementById("copyStatus").textContent="Please answer all three connection questions before saving.";return;}
+  const blob=new Blob([getResponses()],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob), link=document.createElement("a");
+  link.href=url;link.download="Week-16-Nutrition-in-Motion-Connection-Responses.txt";
+  document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+  document.getElementById("copyStatus").textContent="Your response file has been saved. Upload it to the Week 16 Canvas assignment link.";
 });
 document.getElementById("copyBtn").addEventListener("click",async()=>{
-  const text=["Week 16: Nutrition in Motion","1. "+document.getElementById("reflection1").value,"2. "+document.getElementById("reflection2").value,"3. "+document.getElementById("reflection3").value].join("\n");
-  try{await navigator.clipboard.writeText(text);document.getElementById("copyStatus").textContent="Your reflections have been copied. You can paste them into your notes if you want to keep them."}
+  const answers=["reflection1","reflection2","reflection3"].map(id=>document.getElementById(id).value.trim());
+  if(answers.some(a=>!a)){document.getElementById("copyStatus").textContent="Please answer all three connection questions before copying.";return;}
+  try{await navigator.clipboard.writeText(getResponses());document.getElementById("copyStatus").textContent="Your connection responses have been copied. You can paste them into a document and upload it to Canvas."}
   catch(e){document.getElementById("copyStatus").textContent="Copy is unavailable in this browser. You can select and copy your responses manually."}
 });
 refreshLocks();
